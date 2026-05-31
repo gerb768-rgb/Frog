@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>منظومة الـ ERP السحابية المتكاملة للحسابات وسلاسل التوريد</title>
+    <!-- تضمين مكتبة Tailwind CSS وخط القاهرة الرائع -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Cairo', sans-serif; }
+        @media print { .no-print { display: none !important; } body { background: white; padding: 0; } }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen pb-12">
+
+<!-- منطقة إشعارات الواتساب الفورية -->
+<div id="whatsappNotificationArea" class="fixed bottom-6 left-6 z-50 max-w-sm flex flex-col gap-2 no-print"></div>
+
+<!-- ==================== شاشة تسجيل الدخول العصرية ==================== -->
+<div id="loginBox" class="max-w-md mx-auto mt-20 p-8 bg-white rounded-2xl shadow-xl border border-slate-200 text-center transition-all duration-300">
+    <div class="inline-block bg-gradient-to-r from-indigo-800 to-blue-600 text-white px-5 py-2 rounded-full font-bold text-xs shadow-md mb-6 tracking-wide">
+        👑 الرقابة البرمجية العالمية | المهندس عمر يوسف
+    </div>
+    <h2 class="text-2xl font-black text-slate-900 mb-2">🔐 الدخول الموحد للمنظومة</h2>
+    <p class="text-xs text-slate-500 mb-6 font-semibold">أدمن: admin | محاسب: accountant | مخزن وميزان: store <br> الكلمة الموحدة: 123</p>
+    
+    <div class="space-y-4 text-right">
+        <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">اسم المستخدم</label>
+            <input type="text" id="username" class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none font-semibold text-center" placeholder="username" />
+        </div>
+        <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">كلمة المرور</label>
+            <input type="password" id="password" class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none font-semibold text-center" placeholder="••••••••" />
+        </div>
+    </div>
+    
+    <button onclick="handleLogin()" class="w-full mt-6 bg-gradient-to-l from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold p-3 rounded-xl shadow-lg transition-all transform hover:-translate-y-0.5">
+        تحقق آمن ودخول للمنظومة 🚀
+    </button>
+    <p id="loginError" class="text-red-600 font-bold text-xs mt-3"></p>
+</div>
+
+
+<!-- ==================== شريط التحكم والترويسة العلوية العام ==================== -->
+<div id="systemHeader" style="display: none;" class="bg-slate-900 text-white px-6 py-4 flex flex-col md:flex-row justify-between items-center gap-4 shadow-lg border-b border-slate-800 no-print">
+    <div class="flex items-center gap-4">
+        <span id="welcomeMessage" class="font-bold text-sm md:text-base text-blue-400">مرحباً بك في المنظومة</span>
+        <button id="netStatusBtn" onclick="toggleNetworkStatus()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-full shadow transition-all">
+            محاكاة الإنترنت: متصل القناة 🌐
+        </button>
+    </div>
+    <div class="flex items-center gap-3">
+        <span id="dbStatusBadge" class="bg-slate-800 text-slate-400 font-bold text-xs px-3 py-1.5 rounded-full border border-slate-700">
+            🗄️ وضع التخزين: محلي (Local)
+        </span>
+        <button onclick="handleLogout()" class="bg-red-600 hover:bg-red-700 text-white font-bold text-xs px-4 py-2 rounded-xl transition-all shadow-md">
+            خروج آمن 🚪
+        </button>
+    </div>
+</div>
+
+
+<!-- المكون الرئيسي لموديلات النظام -->
+<div class="max-w-7xl mx-auto px-4 mt-6 space-y-8">
+
+    <!-- ==================== 1. لوحة تحكم المدير العام والموازنة ==================== -->
+    <div id="managerView" class="hidden bg-white rounded-2xl p-6 shadow-md border border-slate-200 transition-all duration-200">
+        <h2 class="text-xl font-black text-slate-900 border-b-2 border-slate-100 pb-3 mb-6 flex items-center gap-2">
+            <span class="p-2 bg-purple-100 text-purple-700 rounded-lg text-lg">📊</span> لوحة المدير العام والتحليلات الاستراتيجية الفيدرالية
+        </h2>
+        
+        <!-- التحكم بالدول، النطاق وسعر الصرف -->
+        <div class="bg-slate-50 p-4 rounded-xl mb-6 flex flex-col lg:flex-row justify-between items-center gap-4 border border-slate-100">
+            <div class="flex items-center gap-2 flex-wrap justify-center">
+                <span class="font-bold text-xs text-slate-500">🌍 موائمة القوانين والعملة الحالية:</span>
+                <button id="btnKSA" class="px-4 py-2 text-xs font-bold rounded-xl border-2 transition-all" onclick="switchCountry('KSA')">المملكة العربية السعودية 🇸🇦</button>
+                <button id="btnSDN" class="px-4 py-2 text-xs font-bold rounded-xl border-2 transition-all" onclick="switchCountry('SDN')">جمهورية السودان 🇸🇩</button>
+            </div>
+            <div class="bg-white px-4 py-2 rounded-xl border border-slate-200 flex items-center gap-2 shadow-sm">
+                <label class="font-bold text-xs text-slate-600">📈 سعر صرف اليوم (1 ريال سعودي = ):</label>
+                <input type="number" id="fxRateInput" value="180" onchange="updateFXRate()" class="w-16 p-1 border border-slate-200 font-bold text-center rounded focus:ring-1 focus:ring-blue-500 outline-none" />
+                <span class="font-bold text-xs text-slate-700">جنيه سوداني</span>
+            </div>
+        </div>
+
+        <!-- التنبيهات والتحذيرات اللوجستية الذكية -->
+        <div id="reorderAlertBox"></div>
+
+        <!-- شحن الأرصدة والتهيئة السريعة للمواد الإنشائية -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-xl mb-6 border border-slate-100">
+            <div class="flex items-center gap-2 bg-white p-2 rounded-lg border border-slate-200 shadow-sm">
+                <label class="font-bold text-xs text-slate-600 whitespace-nowrap">📦 شحن الرصيد (طن):</label>
+                <input type="number" id="initialStockInput" class="w-full p-2 border border-slate-200 font-bold rounded" />
+                <button onclick="setInitialStock()" class="bg-emerald-600 text-white font-bold text-xs px-3 py-2 rounded hover:bg-emerald-700 transition-all">تحديث</button>
+            </div>
+            <div class="flex items-center gap-2 bg-white p-2 rounded-lg border border-slate-200 shadow-sm">
+                <label class="font-bold text-xs text-slate-600 whitespace-nowrap">📋 حد الطلب الحرج:</label>
+                <input type="number" id="reorderLevelInput" value="30" class="w-full p-2 border border-slate-200 font-bold rounded" />
+                <button onclick="setReorderLevel()" class="bg-slate-700 text-white font-bold text-xs px-3 py-2 rounded hover:bg-slate-800 transition-all">حفظ</button>
+            </div>
+            <div class="flex items-center gap-1 bg-white p-2 rounded-lg border border-slate-200 shadow-sm">
+                <input type="text" id="newProdName" placeholder="صنف جديد" class="w-full p-1.5 border border-slate-200 text-xs font-bold rounded" />
+                <input type="number" id="newProdPrice" placeholder="السعر ر.س" class="w-20 p-1.5 border border-slate-200 text-xs font-bold rounded" />
+                <button onclick="addNewProduct()" class="bg-blue-600 text-white font-bold text-xs px-3 py-2 rounded hover:bg-blue-700 transition-all whitespace-nowrap">إضافة ➕</button>
+            </div>
+        </div>
+
+        <!-- كروت الحسابات المتطورة والموازنة الموحدة بالريال القياسي -->
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+            <div class="bg-blue-600 text-white p-4 rounded-xl shadow-sm text-center">
+                <small class="block font-bold opacity-75 text-xs mb-1">الفواتير المصدرة</small>
+                <div id="dashCount" class="text-2xl font-black">0</div>
+            </div>
+            <div class="bg-emerald-600 text-white p-4 rounded-xl shadow-sm text-center">
+                <small id="dashMoneyLabel" class="block font-bold opacity-75 text-xs mb-1">المالية المحلية</small>
+                <div id="dashMoney" class="text-xl font-black">0</div>
+            </div>
+            <div class="bg-purple-700 text-white p-4 rounded-xl shadow-sm text-center col-span-2 md:col-span-1">
+                <small class="block font-bold opacity-75 text-xs mb-1">💵 الموازنة القياسية الموحدة</small>
+                <div id="dashBaseGlobalMoney" class="text-lg font-black">0 ر.س</div>
+            </div>
+            <div id="stockCard" class="bg-orange-600 text-white p-4 rounded-xl shadow-sm text-center">
+                <small class="block font-bold opacity-75 text-xs mb-1">المخزون الفعلي بالمستودع</small>
+                <div id="dashCurrentStock" class="text-xl font-black">0 طن</div>
+            </div>
+            <div class="bg-slate-700 text-white p-4 rounded-xl shadow-sm text-center">
+                <small class="block font-bold opacity-75 text-xs mb-1">🚚 عهدة أسطول النقل بالطريق</small>
+                <div id="dashFleetStock" class="text-xl font-black">0 طن</div>
+            </div>
+        </div>
+
+        <!-- أزرار العمليات والتقارير الرقابية المتقدمة -->
+        <div class="mt-6 flex flex-wrap gap-3">
+            <button onclick="exportToCSV()" class="bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition-all shadow">📥 تصدير البيانات والرقابة لـ Excel (CSV)</button>
+            <button onclick="viewDiscrepancyReport()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs px-4 py-2.5 rounded-xl transition-all shadow">📋 تقرير فروقات الجرد الأعمى</button>
+            <button onclick="resetSystemData()" class="bg-red-600 hover:bg-red-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition-all shadow mr-auto">⚠️ تصفير المنظومة والذاكرة بالكامل</button>
+        </div>
+
+        <!-- شاشة تقرير مطابقة الجرد الأعمى السرية -->
+        <div id="discrepancyReportBox" class="hidden mt-6 bg-slate-50 border border-slate-200 rounded-xl p-5">
+            <h3 class="text-sm font-black text-red-700 mb-3 flex items-center gap-1">🛑 تقرير مطابقة الجرد الأعمى (السيستم ضد العد الفعلي بأرض المخزن)</h3>
+            <div id="discrepancyContent" class="overflow-x-auto"></div>
+        </div>
+
+        <!-- سجل التدقيق البصمي الرقمي غير القابل للتزوير -->
+        <h3 class="text-xs font-black text-slate-500 tracking-wider uppercase mt-8 mb-3">📋 سجل الرقابة البصمي الموحد (System Audit Trail)</h3>
+        <div class="overflow-x-auto bg-white border border-slate-200 rounded-xl max-h-48 overflow-y-auto">
+            <table class="w-full text-right text-xs border-collapse">
+                <thead>
+                    <tr class="bg-slate-800 text-white font-bold">
+                        <th class="p-3 text-center w-40">التوقيت</th>
+                        <th class="p-3 text-center w-36">المسؤول</th>
+                        <th class="p-3">الحدث والبصمة الرقمية للعملية المعالجة</th>
+                    </tr>
+                </thead>
+                <tbody id="logBody" class="divide-y divide-slate-100 font-semibold text-slate-600"></tbody>
+            </table>
+        </div>
+    </div>
+
+
+    <!-- ==================== 2. شاشة المحاسب والفوترة والأقساط ==================== -->
+    <div id="accountantView" class="hidden bg-white rounded-2xl p-6 shadow-md border border-slate-200 transition-all duration-200">
+        <h2 class="text-xl font-black text-slate-900 border-b-2 border-slate-100 pb-3 mb-6 flex items-center gap-2">
+            <span class="p-2 bg-emerald-100 text-emerald-700 rounded-lg text-lg">🧾</span> شاشة المحاسب والفوترة الإلكترونية وتأمين المديونيات
+        </h2>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-100">
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">رقم السند المتسلسل</label>
+                <input type="text" id="nextInvIdShow" readonly class="w-full p-2.5 bg-slate-200 font-black text-center rounded-xl text-slate-700 border border-slate-300" />
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">الصنف الإنشائي</label>
+                <select id="itemSelect" class="w-full p-2.5 bg-white font-bold rounded-xl border border-slate-200 shadow-sm outline-none text-xs"></select>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">الحجم والكمية (بالطن)</label>
+                <input type="number" id="invQty" placeholder="0.00 طن" class="w-full p-2.5 bg-white font-bold rounded-xl border border-slate-200 shadow-sm outline-none" />
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">خصم تجاري خاص</label>
+                <input type="number" id="invDiscount" value="0" class="w-full p-2.5 bg-white font-bold rounded-xl border border-slate-200 shadow-sm outline-none" />
+            </div>
+        </div>
+
+        <!-- طريقة الدفع والأقساط المتقدمة -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 bg-slate-50 p-4 rounded-xl border border-slate-100">
+            <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">قناة وطريقة السداد القانونية</label>
+                <select id="paymentMethodSelect" onchange="togglePaymentFields()" class="w-full p-2.5 bg-white font-bold rounded-xl border border-slate-200 shadow-sm outline-none text-xs"></select>
+            </div>
+            <div id="dynamicPaymentFields" class="hidden grid grid-cols-2 gap-2 border-r-4 border-blue-500 pr-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">المدفوع مقدمًا</label>
+                    <input type="number" id="amountPaidInput" value="0" class="w-full p-2.5 bg-white font-bold rounded-xl border border-slate-200 shadow-sm outline-none" />
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">تاريخ استحقاق الدين</label>
+                    <input type="date" id="paymentDueDate" class="w-full p-2 border border-slate-200 font-bold rounded-xl shadow-sm text-xs" />
+                </div>
+            </div>
+        </div>
+
+        <!-- لوجستيات أسطول النقل والسائقين عهدة -->
+        <div class="mt-4 bg-blue-50/50 p-4 rounded-xl border border-dashed border-blue-200 grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+                <label class="block text-xs font-bold text-blue-900 mb-1">🚚 اسم سائق الشاحنة المعتمد</label>
+                <input type="text" id="driverNameInput" placeholder="سائق الأسطول" class="w-full p-2.5 bg-white font-bold rounded-xl border border-slate-200 shadow-sm text-xs" />
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-blue-900 mb-1">🔢 رقم لوحة الشاحنة</label>
+                <input type="text" id="truckPlateInput" placeholder="لوحة الشحن" class="w-full p-2.5 bg-white font-bold rounded-xl border border-slate-200 shadow-sm text-xs" />
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-blue-900 mb-1">📱 رقم هاتف العميل (لإشعارات الواتساب)</label>
+                <input type="text" id="customerPhoneInput" value="+249" class="w-full p-2.5 bg-white font-bold rounded-xl border border-slate-200 shadow-sm text-center" />
+            </div>
+        </div>
+
+        <button onclick="createInvoiceByAccountant()" class="w-full mt-5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-black p-3.5 rounded-xl shadow-lg transition-all transform hover:-translate-y-0.5">
+            تأكيد وترحيل القيد المالي وتوليد مستند العهدة لأسطول النقل 💰
+        </button>
+        <div id="accountantMessage" class="mt-3 font-bold text-center text-xs"></div>
+
+        <!-- ==================== تذكرة وكرت الفاتورة الضريبية القانونية ==================== -->
+        <div id="invoiceTicket" class="hidden mt-8 bg-white border-2 border-dashed border-emerald-600 rounded-2xl p-6 shadow-2xl max-w-lg mx-auto transform transition-all duration-300">
+            <div id="ticketHeaderBg" class="text-center text-white p-4 rounded-xl mb-4 shadow-sm">
+                <h3 id="invoiceGovTitle" class="text-base font-black">🧾 فاتورة مبيعات</h3>
+                <p id="invoiceGovSub" class="text-[10px] mt-1 opacity-90 leading-relaxed"></p>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-y-2 gap-x-4 text-xs font-bold border-b border-dashed border-slate-200 pb-4 mb-4">
+                <span class="text-slate-500">رقم السند القانوني:</span><span id="tickId" class="text-left text-blue-600 text-sm"></span>
+                <span class="text-slate-500">التاريخ والوقت:</span><span id="tickDate" class="text-left font-medium text-slate-700"></span>
+                <span class="text-slate-500">المادة والصنف الإنشائي:</span><span id="tickProd" class="text-left text-slate-900"></span>
+                <span class="text-slate-500">الكمية المقررة دفترياً:</span><span class="text-left text-slate-900"><span id="tickQty"></span> طن</span>
+                <span class="text-slate-500">الخدمات اللوجستية والشحن:</span><span id="tickLogistics" class="text-left text-blue-900 text-[11px]"></span>
+                <span class="text-slate-500">الصافي قبل الضريبة:</span><span class="text-left"><span id="tickSub"></span> <span class="curr-lbl"></span></span>
+                <span class="text-slate-500">الخصم الممنوح:</span><span class="text-left text-red-600"><span id="tickDisc"></span> <span class="curr-lbl"></span></span>
+                <span class="text-slate-500">الضريبة المحسوبة:</span><span class="text-left"><span id="tickTax"></span> <span class="curr-lbl"></span></span>
+                <span class="text-slate-500">طريقة سداد العميل:</span><span id="tickMethod" class="text-left text-indigo-700"></span>
+            </div>
+
+            <!-- تفاصيل مديونيات البيع الآجل والأقساط -->
+            <div id="tickPartDetails" class="hidden bg-amber-50 border border-amber-200 p-3 rounded-lg text-xs font-bold space-y-1 mb-4">
+                <div class="flex justify-between"><span>المبلغ المدفوع مقدمًا:</span><span><span id="tickPaidAmt"></span> <span class="curr-lbl"></span></span></div>
+                <div class="flex justify-between text-red-600"><span>المبلغ المتبقي مديونية:</span><span><span id="tickLeftAmt"></span> <span class="curr-lbl"></span></span></div>
+                <div class="flex justify-between text-slate-700"><span>تاريخ استحقاق الدين:</span><span id="tickDueDate"></span></div>
+            </div>
+
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 flex justify-between items-center mb-4 shadow-sm">
+                <span class="font-black text-xs text-slate-800">الإجمالي شامل الضريبة المعتمدة:</span>
+                <span class="font-black text-base text-emerald-600"><span id="tickTotal"></span> <span class="curr-lbl"></span></span>
+            </div>
+
+            <div class="text-[11px] font-bold text-slate-700 border-b border-dashed border-slate-200 pb-3 mb-3">
+                <p>⚙️ **موقف حركة الشاحنة اللوجستية:** <span id="tickStatus" class="text-orange-600 font-black"></span></p>
+            </div>
+
+            <div id="tickLegalBox" class="text-[10px] text-slate-500 text-justify leading-relaxed bg-slate-50 p-2.5 rounded border border-slate-200 mb-4"></div>
+            
+            <div class="flex justify-center mb-2">
+                <div id="tickQrBox" class="w-20 h-20 border-2 border-slate-800 flex items-center justify-center p-1 text-[9px] text-center font-black bg-white select-none"></div>
+            </div>
+
+            <button onclick="window.print()" class="w-full mt-3 bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs p-2.5 rounded-xl transition-all shadow no-print">
+                طباعة إيصال السند المالي الشامل 🖨️
+            </button>
+        </div>
+    </div>
+
+
+    <!-- ==================== 3. شاشة بوابة المستودع وميزان البسكول ==================== -->
+    <div id="storeView" class="hidden bg-white rounded-2xl p-6 shadow-md border border-slate-200 transition-all duration-200">
+        <h2 class="text-xl font-black text-slate-900 border-b-2 border-slate-100 pb-3 mb-6 flex items-center gap-2">
+            <span class="p-2 bg-amber-100 text-amber-700 rounded-lg text-lg">🏗️</span> بوابة المستودع والمطابقة اللوجستية وميزان البسكول
+        </h2>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- بوابة التفتيش والميزان الأرضي البسكول -->
+            <div class="bg-amber-50/40 border border-amber-200 p-5 rounded-2xl">
+                <h3 class="text-sm font-black text-amber-900 mb-4 flex items-center gap-1">🚚 1. نظام ميزان البسكول الأرضي والمطابقة الفنية (Weighbridge)</h3>
+                <div class="flex gap-2 mb-4">
+                    <input type="text" id="warehouseInput" placeholder="أدخل رقم الفاتورة (مثال: 1001)" class="w-full p-2.5 bg-white font-bold rounded-xl border border-slate-200 text-center text-xs shadow-sm outline-none" />
+                    <button onclick="checkInvoiceInWarehouse()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs px-5 rounded-xl shadow whitespace-nowrap">فحص الشاحنة 🔍</button>
+                </div>
+
+                <!-- مدخلات الميزان الإلكتروني الحية -->
+                <div id="weighbridgeFields" class="hidden bg-white p-4 rounded-xl border border-amber-200 shadow-sm space-y-3">
+                    <p class="text-xs font-black text-amber-800">⚖️ سحب قراءات الوزن الإلكتروني لوحة الشاحنة:</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 mb-0.5">الوزن القائم (شاحنة محملة بالطن)</label>
+                            <input type="number" id="weightGross" oninput="calcNetWeight()" placeholder="0.00" class="w-full p-2 border border-slate-200 font-bold rounded text-center" />
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 mb-0.5">الوزن الفارغ (الشاحنة فارغة بالطن)</label>
+                            <input type="number" id="weightTare" oninput="calcNetWeight()" placeholder="0.00" class="w-full p-2 border border-slate-200 font-bold rounded text-center" />
+                        </div>
+                    </div>
+                    <div class="bg-blue-50 p-2 rounded text-center text-xs font-black text-blue-900">
+                        الوزن الصافي المكتشف للبضاعة: <span id="weightNetSpan" class="text-base text-blue-600">0.00</span> طن
+                    </div>
+                </div>
+
+                <div id="warehouseResult" class="mt-4"></div>
+            </div>
+
+            <!-- موديول الجرد الأعمى السري لرقابة المخازن والمخازن الفجائية -->
+            <div class="bg-emerald-50/40 border border-emerald-200 p-5 rounded-2xl">
+                <h3 class="text-sm font-black text-emerald-900 mb-1">🛑 2. موديول الجرد الأعمى الفجائي للرقابة (Blind Stocktaking)</h3>
+                <p class="text-[11px] font-bold text-emerald-700 mb-4">قم بعد وجرد البضاعة الفعلية بساحة التخزين ورفعها للإدارة دون معرفة الأرقام الدفترية:</p>
+                
+                <div id="blindProductsFields" class="space-y-2 bg-white p-4 rounded-xl border border-emerald-100 shadow-sm"></div>
+                
+                <button onclick="submitBlindStock()" class="w-full mt-4 bg-emerald-600 hover:bg-emerald-700 text-white font-black p-2.5 rounded-xl shadow whitespace-nowrap text-xs transition-all">
+                    إرسال الجرد الفعلي للمدير العام ومطابقة الفروقات 📡
+                </button>
+                <div id="blindStockMsg" class="mt-2 text-center text-xs font-bold"></div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- خاتمة التذييل المحمي للشركة -->
+<div class="text-center mt-16 text-slate-400 font-bold text-xs no-print">
+    <p>النظام المطور الموحد المتكامل لإدارة الحسابات والمخازن وسلاسل التوريد © 2026 | م. عمر يوسف</p>
+</div>
+
+
+<!-- ==================== المحرك البرمجي المتقدم ودعم المزامنة السحابية ==================== -->
+<script type="module">
+    // --- 🌍 إعداد وتهيئة الـ SDK السحابي لـ Firebase اختياريًا ---
+    // إذا رغبت في التفعيل الفعلي، ضع بيانات مشروعك هنا وسيتولى الكود الباقي!
+    const firebaseConfig = {
+        apiKey: "",
+        authDomain: "",
+        projectId: "",
+        storageBucket: "",
+        messagingSenderId: "",
+        appId: ""
+    };
+
+    let db = null;
+    let useCloud = false;
+
+    // محاولة الاتصال بالسحابة إذا كانت المفاتيح مدخلة، وإلا النزول التلقائي للـ LocalStorage الآمن
+    if (firebaseConfig.projectId) {
+        try {
+            const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js");
+            const { getFirestore } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js");
+            const app = initializeApp(firebaseConfig);
+            db = getFirestore(app);
+            useCloud = true;
+            document.getElementById("dbStatusBadge").innerHTML = "🌐 وضع التخزين: سحابي حي (Firebase Sync)";
+            document.getElementById("dbStatusBadge").className = "bg-emerald-950 text-emerald-400 font-bold text-xs px-3 py-1.5 rounded-full border border-emerald-700";
+        } catch (e) {
+            console.error("فشل الاتصال السحابي، تحويل للوضع المحلي الآمن", e);
+        }
+    }
+
+    // --- 🗄️ تهيئة وإعداد المصفوفات والبيانات التشغيلية في الذاكرة ---
+    let systemInvoices = JSON.parse(localStorage.getItem("my_invoices_v3")) || [];
+    let systemLogs = JSON.parse(localStorage.getItem("my_logs_v3")) || [];
+    let currentStock = parseFloat(localStorage.getItem("my_stock_v3"));
+    if (isNaN(currentStock)) currentStock = 185; 
+
+    let currentCountry = localStorage.getItem("my_country_v3") || "KSA";
+    let taxRate = parseFloat(localStorage.getItem("my_tax_rate_v3")) || (currentCountry === "KSA" ? 15 : 17);
+    let fxRate = parseFloat(localStorage.getItem("my_fx_rate_v3")) || 180.00;
+    let reorderLevel = parseFloat(localStorage.getItem("my_reorder_level_v3")) || 30;
+    let isOnline = true;
+
+    let productsList = JSON.parse(localStorage.getItem("my_products_v3")) || [
+        { name: "حديد تسليح 4 لينية", price: 650 },
+        { name: "حديد تسليح 5 لينية", price: 780 },
+        { name: "إسمنت بورتلاندي ممتاز", price: 120 }
+    ];
+
+    let currentUser = "";
+    const passwords = { admin: "123", accountant: "123", store: "123" };
+
+    const countryConfig = {
+        KSA: {
+            currency: "ريال سعودي", sign: "ر.س", defaultTax: 15,
+            payMethods: ["كاش نقدي 💰", "بيع آجل بالضمان 📝", "شيك مصرفي معتمد 🏦", "أقساط سداد شهري 📅", "مدى / شبكة سريعة 💳"],
+            title: "المملكة العربية السعودية",
+            sub: "فاتورة ضريبية خاضعة لأنظمة هيئة الزكاة والضريبة والجمارك رقم س.ت: 1010XXXXXX",
+            legal: "<b>⚖️ إقرار قانوني سيادي (المملكة العربية السعودية):</b> يخضع هذا السند لنظام المعاملات التجارية ونظام التنفيذ السعودي، ويعتبر توقيع العميل أو سائقه على السند إقراراً قاطعاً باستلام المواد الموضحة وصحة العهدة والمديونية المترتبة عليها في ذمته دون قيد أو شرط رفيع."
+        },
+        SDN: {
+            currency: "جنيه سوداني", sign: "ج.س", defaultTax: 17,
+            payMethods: ["كاش نقدي 💰", "بيع آجل بالضمان 📝", "شيك بنكي معتمد 🏦", "أقساط سداد شهري 📅", "تطبيق بنكك / فوري الإلكتروني 📱"],
+            title: "جمهورية السودان",
+            sub: "فاتورة تجارية معتمدة - مطابقة للضوابط القانونية لديوان الضرائب ومسجل الشركات السوداني",
+            legal: "<b>⚖️ بند قانوني ملزم (جمهورية السودان):</b> بناءً على أحكام قانون المعاملات المدنية السوداني، يقر المشتري بالمسؤولية الكاملة عن تصفية وسداد المبالغ المتبقية في التاريخ المحدد، وتعتبر هذه الفاتورة حجة وبينة قاطعة أمام المحاكم والدوائر التجارية لضمان أموال المؤسسة."
+        }
+    };
+
+    // --- 🛠️ دوال الربط والمزامنة السحابية / المحلية الموحدة ---
+    async function saveInvoiceData(inv) {
+        systemInvoices.push(inv);
+        localStorage.setItem("my_invoices_v3", JSON.stringify(systemInvoices));
+        if (useCloud && isOnline) {
+            try {
+                const { collection, addDoc } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js");
+                await addDoc(collection(db, "invoices"), inv);
+            } catch (err) { console.error("خطأ مزامنة سحابية للفاتورة: ", err); }
+        }
+    }
+
+    async function saveLogData(logEntry) {
+        systemLogs.unshift(logEntry);
+        localStorage.setItem("my_logs_v3", JSON.stringify(systemLogs));
+        if (useCloud && isOnline) {
+            try {
+                const { collection, addDoc } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js");
+                await addDoc(collection(db, "audit_trails"), logEntry);
+            } catch (err) { console.error("خطأ مزامنة السجلات سحابياً: ", err); }
+        }
+    }
+
+    // --- ⚙️ منطق الأعمال الداخلي ولوحات العرض والتحكم واجهات تجربة المستخدم ---
+    function handleLogin() {
+        let user = document.getElementById("username").value.trim().toLowerCase();
+        let pass = document.getElementById("password").value;
+        let error = document.getElementById("loginError");
+
+        document.getElementById("managerView").classList.add("hidden");
+        document.getElementById("accountantView").classList.add("hidden");
+        document.getElementById("storeView").classList.add("hidden");
+        error.innerHTML = "";
+
+        if (user === "admin" && pass === passwords.admin) {
+            currentUser = "المدير العام";
+            document.getElementById("managerView").classList.remove("hidden");
+            document.getElementById("accountantView").classList.remove("hidden");
+            document.getElementById("storeView").classList.remove("hidden");
+            showSystem();
+        } else if (user === "accountant" && pass === passwords.accountant) {
+            currentUser = "المحاسب المالي";
+            document.getElementById("accountantView").classList.remove("hidden");
+            showSystem();
+        } else if (user === "store" && pass === passwords.store) {
+            currentUser = "أمين المخزن والميزان";
+            document.getElementById("storeView").classList.remove("hidden");
+            showSystem();
+        } else {
+            error.innerHTML = "❌ خطأ أمني: بيانات الدخول المدخلة غير صحيحة!";
+        }
+    }
+
+    function showSystem() {
+        document.getElementById("loginBox").classList.add("hidden");
+        document.getElementById("systemHeader").style.display = "flex";
+        document.getElementById("welcomeMessage").innerHTML = `🛡️ مستخدم المنظومة: ${currentUser} | نطاق القانون العملياتي: ${countryConfig[currentCountry].title}`;
+        addLog(`تسجيل دخول معتمد للمستخدم لبدء الوردية التجاريّة.`);
+        updateManagerDashboard();
+        calculateNextInvoiceId();
+    }
+
+    function handleLogout() {
+        addLog(`تسجيل خروج آمن للمستخدم وإغلاق قنوات الجلسة السحابية.`);
+        currentUser = "";
+        document.getElementById("loginBox").classList.remove("hidden");
+        document.getElementById("systemHeader").style.display = "none";
+        document.getElementById("managerView").classList.add("hidden");
+        document.getElementById("accountantView").classList.add("hidden");
+        document.getElementById("storeView").classList.add("hidden");
+        document.getElementById("username").value = "";
+        document.getElementById("password").value = "";
+    }
+
+    function addLog(action) {
+        let logEntry = {
+            time: new Date().toLocaleString('ar-EG'),
+            user: currentUser || "النظام المحمي",
+            action: action + ` [بصمة رقمية: IP-Simulated-${Math.floor(Math.random()*900+100)}]`
+        };
+        saveLogData(logEntry);
+        renderLogs();
+    }
+
+    function renderLogs() {
+        let tbody = document.getElementById("logBody");
+        if(tbody) {
+            tbody.innerHTML = systemLogs.slice(0,10).map(l => `
+                <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="p-2.5 text-center border-b border-slate-100 text-slate-400 font-mono text-[11px]">${l.time}</td>
+                    <td class="p-2.5 text-center border-b border-slate-100 font-black text-slate-800">${l.user}</td>
+                    <td class="p-2.5 text-right border-b border-slate-100 text-slate-600 text-[11px]">${l.action}</td>
+                </tr>
+            `).join('');
+        }
+    }
+
+    function calculateNextInvoiceId() {
+        let lastId = 1000;
+        if(systemInvoices.length > 0) {
+            let ids = systemInvoices.map(i => parseInt(i.invoiceId) || 1000);
+            lastId = Math.max(...ids);
+        }
+        let nextId = lastId + 1;
+        let showField = document.getElementById("nextInvIdShow");
+        if(showField) showField.value = nextId;
+        return nextId;
+    }
+
+    function toggleNetworkStatus() {
+        isOnline = !isOnline;
+        let btn = document.getElementById("netStatusBtn");
+        if(isOnline) {
+            btn.innerHTML = "محاكاة الإنترنت: متصل القناة 🌐";
+            btn.className = "bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-full shadow transition-all";
+            addLog("تم استعادة اتصال شبكة الإنترنت ونظام الحوسبة السحابية بنجاح وتم فحص المزامنة التلقائية.");
+        } else {
+            btn.innerHTML = "محاكاة الإنترنت: منفصل (طوارئ محلي) 🔌";
+            btn.className = "bg-red-600 text-white font-bold text-xs px-3 py-1.5 rounded-full shadow transition-all";
+            addLog("تحذير: إنقطاع الإنترنت. تم تحويل النظام لوضع الحفظ المحلي الآمن (Offline Mode).");
+        }
+    }
+
+    function updateFXRate() {
+        let val = parseFloat(document.getElementById("fxRateInput").value);
+        if(!isNaN(val) && val > 0) {
+            fxRate = val;
+            localStorage.setItem("my_fx_rate_v3", fxRate);
+            addLog(`تحديث سعر صرف العملة اليومي إلى: (1 ريال سعودي = ${fxRate} جنيه سوداني)`);
+            updateManagerDashboard();
+            applyLocalization();
+        }
+    }
+
+    function switchCountry(countryCode) {
+        currentCountry = countryCode;
+        localStorage.setItem("my_country_v3", countryCode);
+        taxRate = countryConfig[countryCode].defaultTax;
+        localStorage.setItem("my_tax_rate_v3", taxRate);
+        
+        applyLocalization();
+        updateManagerDashboard();
+        addLog(`توطين القوانين والعملة وتغيير النطاق والضريبة إلى دولة [${countryConfig[countryCode].title}]`);
+    }
+
+    function applyLocalization() {
+        let conf = countryConfig[currentCountry];
+        
+        document.getElementById("btnKSA").className = "px-4 py-2 text-xs font-bold rounded-xl border-2 transition-all " + 
+            (currentCountry === "KSA" ? "bg-emerald-600 text-white border-emerald-600 shadow-md" : "bg-white text-slate-600 border-slate-200 hover:bg-slate-100");
+        document.getElementById("btnSDN").className = "px-4 py-2 text-xs font-bold rounded-xl border-2 transition-all " + 
+            (currentCountry === "SDN" ? "bg-blue-600 text-white border-blue-600 shadow-md" : "bg-white text-slate-600 border-slate-200 hover:bg-slate-100");
+        
+        let labels = document.getElementsByClassName("curr-lbl");
+        for(let lbl of labels) { lbl.innerHTML = conf.currency; }
+        document.getElementById("dashMoneyLabel").innerHTML = `المالية المحلية (${conf.currency})`;
+        document.getElementById("fxRateInput").value = fxRate;
+
+        let selectPay = document.getElementById("paymentMethodSelect");
+        if(selectPay) {
+            selectPay.innerHTML = conf.payMethods.map(m => `<option value="${m.split(' ')[0]}">${m}</option>`).join('');
+        }
+
+        document.getElementById("invoiceGovTitle").innerHTML = `🧾 فاتورة مبيعات (${conf.title})`;
+        document.getElementById("invoiceGovSub").innerHTML = conf.sub;
+        document.getElementById("tickLegalBox").innerHTML = conf.legal;
+        document.getElementById("tickQrBox").innerHTML = currentCountry === "KSA" ? "ZATCA<br>VALID 🇸🇦<br>QR-B64" : "SUDAN<br>TAX 🇸🇩<br>VERIFIED";
+        document.getElementById("ticketHeaderBg").className = currentCountry === "KSA" ? "text-center text-white p-4 rounded-xl mb-4 shadow-sm bg-gradient-to-r from-emerald-700 to-emerald-500" : "text-center text-white p-4 rounded-xl mb-4 shadow-sm bg-gradient-to-r from-blue-700 to-blue-500";
+    }
+
+    function togglePaymentFields() {
+        let method = document.getElementById("paymentMethodSelect").value;
+        let pFields = document.getElementById("dynamicPaymentFields");
+        if(["بيع", "أقساط"].includes(method)) {
+            pFields.classList.remove("hidden");
+            document.getElementById("amountPaidInput").disabled = (method === "بيع");
+            if(method === "بيع") document.getElementById("amountPaidInput").value = 0;
+        } else {
+            pFields.classList.add("hidden");
+        }
+    }
+
+    function renderProducts() {
+        let select = document.getElementById("itemSelect");
+        if(!select) return;
+        select.innerHTML = "";
+        productsList.forEach((p) => {
+            let finalPrice = currentCountry === "KSA" ? p.price : (p.price * fxRate);
+            let op = document.createElement("option");
+            op.value = p.name;
+            op.setAttribute("data-base-price", p.price);
+            op.innerHTML = `${p.name} (${finalPrice.toFixed(2)} ${countryConfig[currentCountry].currency})`;
+            select.appendChild(op);
+        });
+    }
+
+    function addNewProduct() {
+        let name = document.getElementById("newProdName").value.trim();
+        let basePrice = parseFloat(document.getElementById("newProdPrice").value);
+        if (name === "" || isNaN(basePrice)) { alert("الرجاء تعبئة مواصفات الصنف وسعره الأساسي بالريال بشكل صحيح!"); return; }
+        productsList.push({ name: name, price: basePrice });
+        localStorage.setItem("my_products_v3", JSON.stringify(productsList));
+        addLog(`إضافة صنف استراتيجي للمستودعات: [${name}] بسعر أساسي ${basePrice} ر.س`);
+        renderProducts();
+        renderBlindStockFields();
+        document.getElementById("newProdName").value = "";
+        document.getElementById("newProdPrice").value = "";
+    }
+
+    function setInitialStock() {
+        let stockVal = parseFloat(document.getElementById("initialStockInput").value);
+        if (isNaN(stockVal) || stockVal < 0) { alert("أدخل كمية جردية صحيحة!"); return; }
+        currentStock = stockVal;
+        localStorage.setItem("my_stock_v3", currentStock);
+        addLog(`قيام الإدارة بإعادة ضبط وتعديل مخزون المستودع يدوياً لجرد فعلي جديد: ${stockVal} طن`);
+        updateManagerDashboard();
+    }
+
+    function setReorderLevel() {
+        let val = parseFloat(document.getElementById("reorderLevelInput").value);
+        if(!isNaN(val) && val >= 0) {
+            reorderLevel = val;
+            localStorage.setItem("my_reorder_level_v3", reorderLevel);
+            addLog(`تحديث حد إعادة الطلب الحرج للبضائع ليصبح ${reorderLevel} طن`);
+            updateManagerDashboard();
+        }
+    }
+
+    function triggerWhatsAppSimulation(phone, msgText) {
+        let area = document.getElementById("whatsappNotificationArea");
+        let bubble = document.createElement("div");
+        bubble.className = "bg-emerald-100 text-emerald-950 border border-emerald-200 shadow-xl rounded-xl p-3 text-xs font-semibold space-y-1 transform transition-all duration-300 animate-bounce";
+        bubble.innerHTML = `
+            <div class="flex items-center gap-1 text-emerald-700 font-bold">💬 إشعار مبيعات الواتساب لـ (${phone})</div>
+            <p class="text-slate-700 font-medium leading-relaxed">${msgText}</p>
+            <small class="block text-left text-[9px] text-slate-400">الآن ✓✓</small>
+        `;
+        area.appendChild(bubble);
+        setTimeout(() => { bubble.remove(); }, 8000);
+    }
+
+    async function createInvoiceByAccountant() {
+        let id = calculateNextInvoiceId().toString(); 
+        let selectElement = document.getElementById("itemSelect");
+        if(!selectElement.options[selectElement.selectedIndex]) { alert("الرجاء تعريف منتج واحد على الأقل بالنظام!"); return; }
+        
+        let product = selectElement.value;
+        let basePrice = parseFloat(selectElement.options[selectElement.selectedIndex].getAttribute("data-base-price"));
+        let qty = parseFloat(document.getElementById("invQty").value);
+        let discount = parseFloat(document.getElementById("invDiscount").value) || 0;
+        let payMethod = document.getElementById("paymentMethodSelect").value;
+        let amtPaid = parseFloat(document.getElementById("amountPaidInput").value) || 0;
+        let dueDate = document.getElementById("paymentDueDate").value || "فوري";
+        
+        let dName = document.getElementById("driverNameInput").value.trim() || "لم يحدد بعد";
+        let tPlate = document.getElementById("truckPlateInput").value.trim() || "بدون لوحة";
+        let cPhone = document.getElementById("customerPhoneInput").value.trim() || "+24900000";
+        let msg = document.getElementById("accountantMessage");
+
+        if (isNaN(qty) || qty <= 0) {
+            msg.innerHTML = `<span class="text-red-600 bg-red-50 px-4 py-2 rounded-lg inline-block">❌ خطأ في الفوترة: يجب تحديد حجم وزن الكمية المطلوبة بشكل صحيح.</span>`;
+            return;
+        }
+
+        let localPricePerTon = currentCountry === "KSA" ? basePrice : (basePrice * fxRate);
+        let subTotal = (localPricePerTon * qty) - discount;
+        let calculatedTax = subTotal * (taxRate / 100);
+        let finalTotal = subTotal + calculatedTax;
+
+        let totalValueInBaseCurrency = currentCountry === "KSA" ? finalTotal : (finalTotal / fxRate);
+
+        if (["كاش", "مدى", "تطبيق"].includes(payMethod)) { amtPaid = finalTotal; }
+        if (payMethod === "بيع") { amtPaid = 0; }
+        let amtLeft = Math.max(0, finalTotal - amtPaid);
+
+        let newInvoice = {
+            invoiceId: id,
+            country: currentCountry,
+            dateString: new Date().toLocaleString('ar-EG'),
+            productName: product,
+            quantity: qty,
+            subTotal: subTotal,
+            discount: discount,
+            tax: calculatedTax,
+            totalPrice: finalTotal,
+            baseTotalMoney: totalValueInBaseCurrency,
+            paymentMethod: payMethod + " (" + countryConfig[currentCountry].currency + ")",
+            amountPaid: amtPaid,
+            amountRemaining: amtLeft,
+            dueDate: dueDate,
+            driverName: dName,
+            truckPlate: tPlate,
+            customerPhone: cPhone,
+            status: "بانتظار الصرف"
+        };
+
+        document.getElementById("tickId").innerHTML = "INV-" + id;
+        document.getElementById("tickDate").innerHTML = newInvoice.dateString;
+        document.getElementById("tickProd").innerHTML = product;
+        document.getElementById("tickQty").innerHTML = qty;
+        document.getElementById("tickLogistics").innerHTML = `السائق: ${dName} | الشاحنة: ${tPlate}`;
+        document.getElementById("tickSub").innerHTML = subTotal.toFixed(2);
+        document.getElementById("tickDisc").innerHTML = discount.toFixed(2);
+        document.getElementById("tickTax").innerHTML = calculatedTax.toFixed(2);
+        document.getElementById("tickTotal").innerHTML = finalTotal.toFixed(2);
+        document.getElementById("tickMethod").innerHTML = payMethod;
+        document.getElementById("tickStatus").innerHTML = "بانتظار وصول الشاحنة للميزان الأرضي والمطابقة الفنية للبوابة";
+
+        let partDiv = document.getElementById("tickPartDetails");
+        if(amtLeft > 0) {
+            partDiv.classList.remove("hidden");
+            document.getElementById("tickPaidAmt").innerHTML = amtPaid.toFixed(2);
+            document.getElementById("tickLeftAmt").innerHTML = amtLeft.toFixed(2);
+            document.getElementById("tickDueDate").innerHTML = dueDate;
+        } else {
+            partDiv.classList.add("hidden");
+        }
+
+        document.getElementById("invoiceTicket").classList.remove("hidden");
+        await saveInvoiceData(newInvoice);
+        
+        let offlineText = isOnline ? "" : " [حفظ اضطراري مؤقت بدون إنترنت]";
+        addLog(`إصدار سند مبيعات رقم ${id} ونقل البضاعة لعهدة الشاحنة ${tPlate}${offlineText}`);
+
+        let waMessage = `عزيزنا العميل، تم قيد فاتورتك رقم INV-${id} بصنف [${product} - ${qty} طن] وهي بانتظار التحميل في ساحة المخزن حالياً.`;
+        triggerWhatsAppSimulation(cPhone, waMessage);
+
+        msg.innerHTML = `<span class="text-emerald-700 bg-emerald-50 px-4 py-2 rounded-lg inline-block">✅ تم ترحيل وحفظ السند رقم ${id} ماليًا بنجاح وتحويل الشحنة لعهدة أسطول الشحن الموجه للمخازن.</span>`;
+
+        document.getElementById("invQty").value = "";
+        document.getElementById("invDiscount").value = "0";
+        document.getElementById("amountPaidInput").value = "0";
+        document.getElementById("paymentDueDate").value = "";
+        document.getElementById("dynamicPaymentFields").classList.add("hidden");
+
+        updateManagerDashboard();
+        calculateNextInvoiceId();
+    }
+
+    function checkInvoiceInWarehouse() {
+        let userInput = document.getElementById("warehouseInput").value.trim();
+        let resultArea = document.getElementById("warehouseResult");
+        let weighBox = document.getElementById("weighbridgeFields");
+        let cleanId = userInput.replace("INV-", "");
+        let foundInvoice = systemInvoices.find((inv) => inv.invoiceId === cleanId);
+
+        weighBox.classList.add("hidden");
+        document.getElementById("weightGross").value = "";
+        document.getElementById("weightTare").value = "";
+        document.getElementById("weightNetSpan").innerHTML = "0.00";
+
+        if (foundInvoice) {
+            let itemConf = countryConfig[foundInvoice.country || "KSA"];
+            if (foundInvoice.status === "تم الصرف واستلام العميل النهائي") {
+                resultArea.innerHTML = `
+                <div class="bg-red-50 border border-red-200 text-red-900 p-4 rounded-xl space-y-3">
+                    <h3 class="font-black text-sm text-red-700">🚨 تنبيه أمني: الفاتورة رقم INV-${cleanId} تم صرفها وخروجها مسبقاً بالكامل!</h3>
+                    <button id="btnReturnAction" class="bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold px-4 py-2 rounded-lg shadow shadow-purple-200 transition-all">🔄 إجراء إشعار دائن وعكس القيد (مرتجع للمستودع)</button>
+                </div>`;
+                document.getElementById("btnReturnAction").onclick = function() { handleReturn(cleanId); };
+            } else {
+                weighBox.classList.remove("hidden");
+                resultArea.innerHTML = `
+                <div class="bg-blue-50 border border-blue-200 p-4 rounded-xl mt-3 space-y-1 text-xs font-bold text-slate-700">
+                    <h3 class="text-sm font-black text-blue-900 mb-2">بيانات شحن السند المعتمد [نطاق: ${itemConf.title}]</h3>
+                    <p><b>البضاعة المقررة:</b> ${foundInvoice.productName} | <b>الكمية الدفترية المطلوبة:</b> <span id="targetQtySpan" class="text-red-600 font-black text-sm">${foundInvoice.quantity}</span> طن</p>
+                    <p><b>بيانات الأسطول:</b> السائق: ${foundInvoice.driverName} | شاحنة رقم: ${foundInvoice.truckPlate}</p>
+                    <hr class="border-blue-200 my-2">
+                    <div id="dischargeActionContainer">
+                        <p class="text-slate-400 font-medium text-[11px]">⚠️ يرجى إدخال قراءة الميزان البسكول (قائم وفارغ) أعلاه لتفعيل زر الخروج الفعلي والمطابقة الفنية للبوابة الأمنية.</p>
+                    </div>
+                </div>`;
+            }
+        } else {
+            resultArea.innerHTML = `<div class="bg-red-50 border border-red-200 text-red-800 p-4 rounded-xl font-bold text-xs text-center">❌ قيد مرفوض: رقم السند غير مدرج بالنظام أو لم يرحله المحاسب المالي حتى الآن!</div>`;
+        }
+    }
+
+    function calcNetWeight() {
+        let gross = parseFloat(document.getElementById("weightGross").value) || 0;
+        let tare = parseFloat(document.getElementById("weightTare").value) || 0;
+        let net = Math.max(0, gross - tare);
+        document.getElementById("weightNetSpan").innerHTML = net.toFixed(2);
+
+        let targetQtySpan = document.getElementById("targetQtySpan");
+        if(!targetQtySpan) return;
+        let targetQty = parseFloat(targetQtySpan.innerHTML);
+
+        let actionContainer = document.getElementById("dischargeActionContainer");
+        if (Math.abs(net - targetQty) <= 0.05 && net > 0) {
+            actionContainer.innerHTML = `
+                <p class="text-emerald-700 font-bold bg-emerald-50 p-2 rounded mb-2 text-center text-[11px]">⚖️ تطابق تام في قراءة الوزن البسكول الإلكتروني مع الدفاتر الفنية.</p>
+                <button id="btnConfirmDischarge" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs p-2.5 rounded-xl shadow-md transition-all">🚚 تأكيد الصرف النهائي وقفل البوابة وخروج الشاحنة</button>
+            `;
+            document.getElementById("btnConfirmDischarge").onclick = function() {
+                confirmDischarge(document.getElementById("warehouseInput").value.replace("INV-", ""), net);
+            };
+        } else if (net > 0) {
+            actionContainer.innerHTML = `
+                <p class="text-red-700 font-bold bg-red-50 p-2 rounded text-center text-[11px]">🚨 عجز خطير ومخالفة: الوزن الصافي للميزان (${net.toFixed(2)} طن) لا يطابق وزن الفاتورة الفعلي (${targetQty} طن)! تعذر فتح البوابة الامنية للمستودعات.</p>
+            `;
+        }
+    }
+
+    function confirmDischarge(invoiceId, realNetWeight) {
+        let foundInvoice = systemInvoices.find((inv) => inv.invoiceId === invoiceId);
+        if (foundInvoice) {
+            if(foundInvoice.quantity > currentStock) { alert("أمن المخازن: فشل الصرف الفعلي الحجمي، الرصيد المتاح بالمستودع أقل من الشحنة المطلوبة!"); return; }
+            
+            currentStock -= foundInvoice.quantity;
+            localStorage.setItem("my_stock_v3", currentStock);
+            foundInvoice.status = "تم الصرف واستلام العميل النهائي";
+            foundInvoice.weighbridgeNet = realNetWeight;
+            localStorage.setItem("my_invoices_v3", JSON.stringify(systemInvoices));
+            
+            addLog(`بوابة المخزن والميزان: تأكيد خروج الشاحنة لوحة [${foundInvoice.truckPlate}] بالوزن الصافي المعتمد ${realNetWeight.toFixed(2)} طن وصرف البضاعة بالكامل.`);
+            
+            let waMessage = `عزيزنا العميل، تم عبور شحنتك المعتمدة رقم INV-${invoiceId} ميزان البسكول الأرضي وخرجت الشاحنة الآن بحفظ الله ورعايته متوجهة لموقعكم.`;
+            triggerWhatsAppSimulation(foundInvoice.customerPhone, waMessage);
+
+            alert(`✅ تم قفل السند رقم INV-${invoiceId} بنجاح، وخصم البضاعة من الجرد الرئيسي وفتح بوابة العبور للشاحنة.`);
+            
+            document.getElementById("warehouseResult").innerHTML = "";
+            document.getElementById("weighbridgeFields").classList.add("hidden");
+            document.getElementById("warehouseInput").value = "";
+            updateManagerDashboard();
+        }
+    }
+
+    function handleReturn(invoiceId) {
+        if (confirm("🚨 إجراء إداري حرج: هل أنت متأكد من إرجاع بضاعة هذه الشاحنة بالكامل وعكس أثر القيد وإرجاع المواد للجرد؟")) {
+            let foundInvoice = systemInvoices.find((inv) => inv.invoiceId === invoiceId);
+            if (foundInvoice) {
+                currentStock += foundInvoice.quantity;
+                localStorage.setItem("my_stock_v3", currentStock);
+                
+                systemInvoices = systemInvoices.filter((inv) => inv.invoiceId !== invoiceId);
+                localStorage.setItem("my_invoices_v3", JSON.stringify(systemInvoices));
+                
+                addLog(`إشعار دائن رقابي حرج: إلغاء وعكس الفاتورة رقم INV-${invoiceId} وإعادة المادة (${foundInvoice.quantity} طن) إلى مستودعات الجرد.`);
+                
+                document.getElementById("warehouseResult").innerHTML = "";
+                document.getElementById("warehouseInput").value = "";
+                updateManagerDashboard();
+                calculateNextInvoiceId();
+                alert("✅ تم عكس السند وإرجاع البضاعة وتعديل موقف المخزن العام تلقائياً.");
+            }
+        }
+    }
+
+    function renderBlindStockFields() {
+        let div = document.getElementById("blindProductsFields");
+        if(!div) return;
+        div.innerHTML = productsList.map((p, idx) => `
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                <label class="font-bold text-xs text-slate-700">${p.name}:</label>
+                <div class="flex items-center gap-1">
+                    <input type="number" id="blindStock_idx_${idx}" placeholder="العد الفعلي" class="w-24 p-1.5 border border-slate-200 text-xs text-center font-bold rounded focus:ring-1 focus:ring-emerald-500 outline-none" />
+                    <span class="text-[10px] font-bold text-slate-400">طن</span>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function submitBlindStock() {
+        let blindReport = [];
+        productsList.forEach((p, idx) => {
+            let fieldVal = parseFloat(document.getElementById(`blindStock_idx_${idx}`).value);
+            if(!isNaN(fieldVal)) {
+                blindReport.push({ name: p.name, counted: fieldVal });
+            }
+        });
+
+        if(blindReport.length === 0) { alert("يرجى تعبئة خانة واحدة على الأثل لإجراء المطابقة الدورية الأعمى!"); return; }
+        
+        localStorage.setItem("latest_blind_stock_v3", JSON.stringify(blindReport));
+        addLog("أمين المخزن قام برفع مسودة جرد أعمى فجائية لساحة المستودعات لتدقيق أرقام السيستم المكتومة عنه.");
+        
+        document.getElementById("blindStockMsg").innerHTML = `<span class="text-emerald-700 bg-emerald-50 px-3 py-1 rounded text-xs inline-block">📡 تم رفع تقرير العد بنجاح ومزامنته بملف الإدارة.</span>`;
+        
+        productsList.forEach((p, idx) => { document.getElementById(`blindStock_idx_${idx}`).value = ""; });
+        setTimeout(() => { document.getElementById("blindStockMsg").innerHTML = ""; }, 3000);
+    }
+
+    function viewDiscrepancyReport() {
+        let reportBox = document.getElementById("discrepancyReportBox");
+        let content = document.getElementById("discrepancyContent");
+        let rawBlind = localStorage.getItem("latest_blind_stock_v3");
+
+        if(!rawBlind) {
+            content.innerHTML = "<p class='text-red-600 font-bold text-xs p-2'>⚠️ لم يقم أمين المخزن برفع أي مسودة جرد أعمى حديثة حتى الآن لتوليد الفروقات اللوجستية.</p>";
+            reportBox.classList.remove("hidden");
+            return;
+        }
+
+        let blindData = JSON.parse(rawBlind);
+        let simulatedSystemQtyPerProduct = currentStock / productsList.length;
+
+        let html = `
+            <table class="w-full text-xs font-bold text-right border-collapse bg-white border border-slate-200 rounded-lg overflow-hidden">
+                <thead>
+                    <tr class="bg-red-700 text-white font-black text-center">
+                        <th class="p-2.5">المادة والصنف الإنشائي</th>
+                        <th class="p-2.5">الرصيد الدفتري بالكمبيوتر</th>
+                        <th class="p-2.5">العد الفعلي المرفوع (الأعمى)</th>
+                        <th class="p-2.5">حجم العجز / الزيادة المكتشفة</th>
+                        <th class="p-2.5">الحالة الرقابية والأمنية</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-700">
+        `;
+
+        blindData.forEach(item => {
+            let sysQty = simulatedSystemQtyPerProduct;
+            let diff = item.counted - sysQty;
+            let statusText = "";
+            let cls = "";
+
+            if(Math.abs(diff) <= 0.5) { statusText = "آمن ومتطابق ومقبول ✅"; cls = "text-emerald-600 bg-emerald-50/50"; }
+            else if (diff < 0) { statusText = "🚨 عجز خطير غير مبرر ومشتبه به!"; cls = "text-red-600 bg-red-50/50"; }
+            else { statusText = "فائض بضائع يحتاج لمراجعة القيود ⚠️"; cls = "text-amber-600 bg-amber-50/50"; }
+
+            html += `
+                <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="p-2.5 font-black text-slate-900">${item.name}</td>
+                    <td class="p-2.5 text-center font-mono text-slate-500">${sysQty.toFixed(2)} طن</td>
+                    <td class="p-2.5 text-center font-mono text-emerald-700 bg-emerald-50 font-black">${item.counted.toFixed(2)} طن</td>
+                    <td class="p-2.5 text-center font-mono font-black ${diff < 0 ? 'text-red-600' : 'text-emerald-600'}">${diff > 0 ? '+' : ''}${diff.toFixed(2)} طن</td>
+                    <td class="p-2.5 text-center font-bold ${cls} rounded-md">${statusText}</td>
+                </tr>
+            `;
+        });
+
+        html += "</tbody></table><p class='text-[10px] text-slate-400 font-medium mt-2'>* ملحوظة: يتم توزيع إجمالي الجرد العام بشكل نسبي آلي لأغراض محاكاة تقرير الفروقات والمطابقة الفجائية.</p>";
+        content.innerHTML = html;
+        reportBox.classList.remove("hidden");
+        addLog("المدير العام استعرض كشف تقرير مطابقة عجز وزيادة الجرد الأعمى الفجائي.");
+    }
+
+    function updateManagerDashboard() {
+        let totalInvoices = systemInvoices.length;
+        let totalLocalMoney = 0;
+        let totalBaseGlobalMoney = 0;
+        let totalFleetStock = 0;
+        let conf = countryConfig[currentCountry];
+
+        systemInvoices.forEach((inv) => {
+            if (inv.country === currentCountry && !isNaN(inv.totalPrice)) { totalLocalMoney += inv.totalPrice; }
+            if(!isNaN(inv.baseTotalMoney)) { totalBaseGlobalMoney += inv.baseTotalMoney; }
+            if(inv.status === "بانتظار الصرف" && !isNaN(inv.quantity)) { totalFleetStock += inv.quantity; }
+        });
+
+        if(document.getElementById("dashCount")) document.getElementById("dashCount").innerHTML = totalInvoices;
+        if(document.getElementById("dashMoney")) document.getElementById("dashMoney").innerHTML = totalLocalMoney.toLocaleString('ar-EG') + " " + conf.sign;
+        if(document.getElementById("dashBaseGlobalMoney")) document.getElementById("dashBaseGlobalMoney").innerHTML = totalBaseGlobalMoney.toLocaleString('ar-EG') + " " + countryConfig["KSA"].sign;
+        if(document.getElementById("dashCurrentStock")) document.getElementById("dashCurrentStock").innerHTML = currentStock.toFixed(2) + " طن";
+        if(document.getElementById("dashFleetStock")) document.getElementById("dashFleetStock").innerHTML = totalFleetStock.toFixed(2) + " طن";
+
+        let stockInput = document.getElementById("initialStockInput");
+        if(stockInput) stockInput.value = currentStock;
+
+        let alertBox = document.getElementById("reorderAlertBox");
+        let stockCard = document.getElementById("stockCard");
+        if(alertBox && stockCard) {
+            if(currentStock <= reorderLevel && currentStock > 0) {
+                stockCard.className = "bg-red-600 text-white p-4 rounded-xl shadow-sm text-center animate-pulse";
+                let daysLeft = Math.max(1, Math.floor(currentStock / 8));
+                alertBox.innerHTML = `
+                    <div class="bg-amber-50 border-r-4 border-amber-500 p-4 rounded-xl text-amber-900 text-xs font-bold my-4 leading-relaxed shadow-sm">
+                        ⚠️ إنذار مبكر ومراقبة حركة المواد: المخزون الفعلي الحالي (${currentStock.toFixed(2)} طن) هبط دون حد الأمان الإستراتيجي المقر بالمنظومة (${reorderLevel} طن)! الرصيد المتبقي يكفي لعمليات ضخ شحن إنشائية لمدة [${daysLeft} أيام] فقط كحد أقصى بناءً على التدفق اللوجستي للشركة. الرجاء إصدار أمر توريد فوري للمصنع لضمان تماسك سلاسل الامداد.
+                    </div>
+                `;
+            } else if (currentStock === 0) {
+                stockCard.className = "bg-rose-950 text-white p-4 rounded-xl shadow-sm text-center font-black";
+                alertBox.innerHTML = `<div class="bg-red-100 border-r-4 border-red-600 p-4 rounded-xl text-red-950 text-xs font-black my-4 shadow-sm">🛑 شلل كلي في سلاسل التوريد: المخزون صفر تماماً! جميع نوافذ الفوترة وتأمين المواد معطلة مؤقتاً لحين شحن الجرد ورفع خطابات التوريد.</div>`;
+            } else {
+                stockCard.className = "bg-orange-600 text-white p-4 rounded-xl shadow-sm text-center";
+                alertBox.innerHTML = "";
+            }
+        }
+    }
+
+    function exportToCSV() {
+        if(systemInvoices.length === 0) { alert("لا يوجد فواتير أو قيود مسجلة بالنظام لتصديرها حالياً!"); return; }
+        let csvContent = "رقم الفاتورة,النطاق الدولي,التاريخ والوقت,المادة الصنف,الكمية (طن),الإجمالي بالعملة المحلية,طريقة السداد,المدفوع مقدمًا,المديونية المتبقية,تاريخ الاستحقاق,اسم سائق الشاحنة,رقم اللوحة,حالة العبور والبوابة\n";
+        systemInvoices.forEach(inv => {
+            csvContent += `INV-${inv.invoiceId},${inv.country},${inv.dateString},${inv.productName},${inv.quantity},${inv.totalPrice.toFixed(2)},${inv.paymentMethod},${inv.amountPaid.toFixed(2)},${inv.amountRemaining.toFixed(2)},${inv.dueDate},${inv.driverName},${inv.truckPlate},${inv.status}\n`;
+        });
+        let blob = new Blob(["\ufeff", csvContent], { type: 'text/csv;charset=utf-8;' });
+        let link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `كشف_حسابات_ومطابقة_المنظومة_المشتركة_${new Date().toLocaleDateString('ar-EG')}.csv`;
+        link.click();
+        addLog(`تصدير وتفريغ كشف البيانات المالي واللوجستي لملف إكسيل Excel (CSV) لغايات المراجعة الخارجيّة.`);
+    }
+
+    function resetSystemData() {
+        if (confirm("🚨 تحذير أمني وقانوني حرج: أنت على وشك مسح وتصفير كافة السجلات، الحسابات الدفترية، وتاريخ الشاحنات وسجل العمليات البصمي وإرجاع الجرد للصفر تماماً! هل تريد المضي قدماً؟")) {
+            localStorage.clear();
+            systemInvoices = []; systemLogs = []; currentStock = 185;
+            alert("تم إفراغ وتصفير ذاكرة الـ ERP السحابية والمحلية بنجاح بنقطة انطلاق جديدة للشركة.");
+            handleLogout();
+        }
+    }
+
+    // --- 🌍 ربط وتوثيق الدوال في نطاق نافذة المتصفح المفتوحة (Global Scope Window Binding) ---
+    // ضروري جداً لأن السكريبت من نوع module لعقد الإتصال السحابي بـ Firebase بسلام وأمان
+    window.handleLogin = handleLogin;
+    window.handleLogout = handleLogout;
+    window.toggleNetworkStatus = toggleNetworkStatus;
+    window.switchCountry = switchCountry;
+    window.updateFXRate = updateFXRate;
+    window.setInitialStock = setInitialStock;
+    window.setReorderLevel = setReorderLevel;
+    window.addNewProduct = addNewProduct;
+    window.togglePaymentFields = togglePaymentFields;
+    window.createInvoiceByAccountant = createInvoiceByAccountant;
+    window.checkInvoiceInWarehouse = checkInvoiceInWarehouse;
+    window.calcNetWeight = calcNetWeight;
+    window.confirmDischarge = confirmDischarge;
+    window.handleReturn = handleReturn;
+    window.submitBlindStock = submitBlindStock;
+    window.viewDiscrepancyReport = viewDiscrepancyReport;
+    window.exportToCSV = exportToCSV;
+    window.resetSystemData = resetSystemData;
+
+    // تشغيل التهيئة التلقائية الأولى عند تحميل الشاشة
+    applyLocalization();
+    renderProducts();
+    updateManagerDashboard();
+    renderLogs();
+    renderBlindStockFields();
+</script>
+</body>
+</html>
